@@ -1,3 +1,5 @@
 ## pong
 
-game pong is written in MIPS Asembly 
+Game pong is written in MIPS Asembly.
+
+## Run
