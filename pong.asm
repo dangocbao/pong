@@ -1,0 +1,54 @@
+.data
+	Red: .word 0xFF0000
+	Blue: .word 0x0000FF
+
+.text
+
+.globl main
+
+main:
+	li $a0, 1
+	li $a1, 1
+	lw $a2, Red
+
+	jal DrawDot
+
+	li $v0, 10
+	syscall
+
+# CalculateAddress: Convert an coordinate (x, y) into memory address
+# Input: $a0 - x coordindate
+# Input: $a1 - y coordindate
+# Return: $v0 - memory address if unit square
+CalculateAddress:
+	li $v0, 0x10040000
+
+	sll $a0, $a0, 2
+	sll $a1, $a1, 7
+	add $v0, $v0, $a0
+	add $v0, $v0, $a1
+
+	jr $ra
+
+# DrawDot: Draw a unit square with a color
+# Input: $a0 - x coordinate
+# Input: $a1 - y coordinate
+# Input: $a2 - color
+DrawDot:
+	bltz $a0, doneDrawing # x < 0
+	bltz $a1, doneDrawing # y < 0
+	bgt $a0, 31, doneDrawing
+	bgt $a1, 31, doneDrawing
+
+	addi $sp, $sp, -4
+	sw $ra, 0($sp)
+
+	jal CalculateAddress
+
+	sw $a2, 0($v0)
+
+	lw $ra, 0($sp)
+	addi $sp, $sp, 4
+
+	doneDrawing:
+		jr $ra
