@@ -8,7 +8,7 @@ Download MARS software or use MARS VSCode extension.
 
 ## Todo
 
-- [ ] Define game state: ball position, velocity, paddle position, and score
+- [ ] Define game state: ball position, velocity, paddle position
 - [ ] Draw and erase the paddle
 - [ ] Add game loop with a fixed frame delay
 - [ ] Draw and move the ball based on its velocity

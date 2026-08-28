@@ -7,11 +7,11 @@
 .globl main
 
 main:
-	li $a0, 1
-	li $a1, 1
+	li $a0, 0
+	li $a1, 0
 	lw $a2, Red
 
-	jal DrawDot
+	jal DrawPaddle
 
 	li $v0, 10
 	syscall
@@ -34,6 +34,7 @@ CalculateAddress:
 # Input: $a0 - x coordinate
 # Input: $a1 - y coordinate
 # Input: $a2 - color
+
 DrawDot:
 	bltz $a0, doneDrawing # x < 0
 	bltz $a1, doneDrawing # y < 0
@@ -52,3 +53,32 @@ DrawDot:
 
 	doneDrawing:
 		jr $ra
+
+DrawPaddle:
+	li $a0, 0 # paddle-x
+	li $a1, 13 # paddle-y
+
+	# bnez $t1, doneDrawing
+	# bgt $t2, 31, doneDrawing
+
+	jal DrawDot
+
+	li $a0, 0 
+	li $a1, 14 
+
+	jal DrawDot
+
+	li $a0, 0 
+	li $a1, 15 
+	jal DrawDot
+	
+
+	jr $ra
+
+
+
+
+
+
+
+
