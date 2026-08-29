@@ -20,7 +20,7 @@ main:
 
 		addi $sp, $sp, -4
 		sw $a0, 0($sp)
-		
+
 		li $v0, 32
 		li $a0, 100
 		syscall
@@ -31,6 +31,7 @@ main:
 		lw $a2, Black
 		jal DrawDot
 		addi $a0, $a0, 1
+		addi $a1, $a1, 1
 		j loop
 
 	loop: 
@@ -39,6 +40,7 @@ main:
 		lw $a2, Black
 		jal DrawDot
 		addi $a0, $a0, 1
+		addi $a1, $a1, 1
 		lw $a2, Red
 		jal DrawDot
 		
