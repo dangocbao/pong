@@ -14,8 +14,28 @@ main:
 		li $a1, 0
 		j loop
 	
+	handle0case:
+		lw $a2, Red
+		jal DrawDot
+
+		addi $sp, $sp, -4
+		sw $a0, 0($sp)
+		
+		li $v0, 32
+		li $a0, 100
+		syscall
+
+		lw $a0, 0($sp)
+		addi $sp, $sp, 4
+
+		lw $a2, Black
+		jal DrawDot
+		addi $a0, $a0, 1
+		j loop
 
 	loop: 
+		beqz $a0, handle0case
+
 		lw $a2, Black
 		jal DrawDot
 		addi $a0, $a0, 1
@@ -29,7 +49,7 @@ main:
 		sw $a0, 0($sp)
 
 		li $v0, 32
-		li $a0, 1000
+		li $a0, 100
 		syscall
 
 		lw $a0, 0($sp)
