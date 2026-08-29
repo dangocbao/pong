@@ -1,25 +1,29 @@
 .data
 	Red: .word 0xFF0000
 	Blue: .word 0x0000FF
+	Black: .word 0x000
 
 .text
 
 .globl main
 
 main:
-
-	lw $a2, Red
-
+	
 	reset:
 		li $a0, 0
 		li $a1, 0
 		j loop
 	
-	loop:
-		jal DrawDot
-		beq $a0, 31, reset
-		addi $a0, $a0, 1
 
+	loop: 
+		lw $a2, Black
+		jal DrawDot
+		addi $a0, $a0, 1
+		lw $a2, Red
+		jal DrawDot
+		
+		beq $a0, 31, reset
+		
 		# sleep 
 		addi $sp, $sp, -4 
 		sw $a0, 0($sp)
@@ -47,10 +51,10 @@ main:
 CalculateAddress:
 	li $v0, 0x10040000
 
-	sll $a0, $a0, 2
-	sll $a1, $a1, 7
-	add $v0, $v0, $a0
-	add $v0, $v0, $a1
+	sll $t0, $a0, 2
+	sll $t1, $a1, 7
+	add $v0, $v0, $t0
+	add $v0, $v0, $t1
 	
 	jr $ra
 
