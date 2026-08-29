@@ -7,13 +7,15 @@
 .globl main
 
 main:
-	li $a0, 1
-	li $a1, 1
+	li $a0, 0
+	li $a1, 0
 	lw $a2, Red
 
 	jal DrawDot
+	jal Draw1stPaddle
+	jal Draw2ndPaddle
 
-	li $v0, 10
+	li $v0, 10 
 	syscall
 
 # CalculateAddress: Convert an coordinate (x, y) into memory address
@@ -27,13 +29,14 @@ CalculateAddress:
 	sll $a1, $a1, 7
 	add $v0, $v0, $a0
 	add $v0, $v0, $a1
-
+	
 	jr $ra
 
 # DrawDot: Draw a unit square with a color
 # Input: $a0 - x coordinate
 # Input: $a1 - y coordinate
 # Input: $a2 - color
+
 DrawDot:
 	bltz $a0, doneDrawing # x < 0
 	bltz $a1, doneDrawing # y < 0
@@ -52,3 +55,69 @@ DrawDot:
 
 	doneDrawing:
 		jr $ra
+
+Draw1stPaddle:
+	addi $sp, $sp, -4
+	sw $ra, 0($sp) 
+
+	li $a0, 0 # paddle-x
+	li $a1, 13 # paddle-y
+	jal DrawDot
+
+	li $a0, 0 
+	li $a1, 14 
+	jal DrawDot
+
+	li $a0, 0 
+	li $a1, 15 
+	jal DrawDot
+
+	li $a0, 0 
+	li $a1, 16 
+	jal DrawDot
+
+	li $a0, 0 
+	li $a1, 17
+	jal DrawDot
+
+	li $a0, 0 
+	li $a1, 18
+	jal DrawDot
+	
+	lw $ra, 0($sp)
+	addi $sp, $sp, 4
+
+	jr $ra
+
+Draw2ndPaddle:
+	addi $sp, $sp, -4
+	sw $ra, 0($sp)
+
+	li $a0, 31
+	li $a1, 13   
+	jal DrawDot
+
+	li $a0, 31
+	li $a1, 14
+	jal DrawDot
+
+	li $a0, 31
+	li $a1, 15
+	jal DrawDot
+
+	li $a0, 31
+	li $a1, 16
+	jal DrawDot
+
+	li $a0, 31
+	li $a1, 17
+	jal DrawDot
+
+	li $a0, 31
+	li $a1, 18
+	jal DrawDot
+
+	lw $ra, 0($sp)
+	addi $sp, $sp, 4
+
+	jr $ra
