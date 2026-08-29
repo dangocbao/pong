@@ -8,45 +8,11 @@
 .globl main
 
 main:
-	
-	reset:
-		li $a0, 0
-		li $a1, 0
-		j loop
-	
-	handle0case:
-		lw $a2, Red
-		jal DrawDot
-
-		addi $sp, $sp, -4
-		sw $a0, 0($sp)
-
-		li $v0, 32
-		li $a0, 100
-		syscall
-
-		lw $a0, 0($sp)
-		addi $sp, $sp, 4
-
-		lw $a2, Black
-		jal DrawDot
-		addi $a0, $a0, 1
-		addi $a1, $a1, 1
-		j loop
 
 	loop: 
-		beqz $a0, handle0case
-
-		lw $a2, Black
-		jal DrawDot
-		addi $a0, $a0, 1
-		addi $a1, $a1, 1
 		lw $a2, Red
 		jal DrawDot
-		
-		beq $a0, 31, reset
-		
-		# sleep 
+
 		addi $sp, $sp, -4 
 		sw $a0, 0($sp)
 
@@ -57,9 +23,16 @@ main:
 		lw $a0, 0($sp)
 		addi $sp, $sp, 4
 
+		lw $a2, Black
+		jal DrawDot
+
+		addi $a0, $a0, 1
+		andi $a0, 31
+		addi $a1, $a1, 1
+		andi $a1, 31
+
 		j loop
 
-	
 	# jal Draw1stPaddle
 	# jal Draw2ndPaddle
 
