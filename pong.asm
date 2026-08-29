@@ -7,13 +7,35 @@
 .globl main
 
 main:
-	li $a0, 0
-	li $a1, 0
+
 	lw $a2, Red
 
-	jal DrawDot
-	jal Draw1stPaddle
-	jal Draw2ndPaddle
+	reset:
+		li $a0, 0
+		li $a1, 0
+		j loop
+	
+	loop:
+		jal DrawDot
+		beq $a0, 31, reset
+		addi $a0, $a0, 1
+
+		# sleep 
+		addi $sp, $sp, -4 
+		sw $a0, 0($sp)
+
+		li $v0, 32
+		li $a0, 1000
+		syscall
+
+		lw $a0, 0($sp)
+		addi $sp, $sp, 4
+
+		j loop
+
+	
+	# jal Draw1stPaddle
+	# jal Draw2ndPaddle
 
 	li $v0, 10 
 	syscall
