@@ -71,6 +71,18 @@ Draw1stPaddle:
 	li $a0, 0 
 	li $a1, 15 
 	jal DrawDot
+
+	li $a0, 0 
+	li $a1, 16 
+	jal DrawDot
+
+	li $a0, 0 
+	li $a1, 17
+	jal DrawDot
+
+	li $a0, 0 
+	li $a1, 18
+	jal DrawDot
 	
 	lw $ra, 0($sp)
 	addi $sp, $sp, 4
@@ -78,20 +90,31 @@ Draw1stPaddle:
 	jr $ra
 
 Draw2ndPaddle:
-
 	addi $sp, $sp, -4
 	sw $ra, 0($sp)
 
-	li $a0, 30
+	li $a0, 31
 	li $a1, 13   
 	jal DrawDot
 
-	li $a0, 30
+	li $a0, 31
 	li $a1, 14
 	jal DrawDot
 
-	li $a0, 30
+	li $a0, 31
 	li $a1, 15
+	jal DrawDot
+
+	li $a0, 31
+	li $a1, 16
+	jal DrawDot
+
+	li $a0, 31
+	li $a1, 17
+	jal DrawDot
+
+	li $a0, 31
+	li $a1, 18
 	jal DrawDot
 
 	lw $ra, 0($sp)
