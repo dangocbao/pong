@@ -54,10 +54,18 @@ main:
 		add $a1, $a1, $a3
 		andi $a1, 31
 
-		j loop
+		move $t2, $a0
+		move $t3, $a1
+		lw $s0, Red
+		
+		jal Draw1stPaddle
+		jal Draw2ndPaddle
 
-	# jal Draw1stPaddle
-	# jal Draw2ndPaddle
+		move $a0, $t2
+		move $a1, $t3
+		lw $s0, Black
+
+		j loop
 
 	li $v0, 10 
 	syscall
