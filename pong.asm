@@ -8,27 +8,50 @@
 .globl main
 
 main:
+	li $a0, 1 # x position
+	li $a1, 3 # y position
+	li $a2, 1 # dx velocity
+	li $a3, 1 # dy velocity
+	
+	left_right:
+		neg $a2, $a2
+		
+		j loop
+
+	above_below:
+		neg $a3, $a3
+		
+		j loop
 
 	loop: 
-		lw $a2, Red
+		add $t2, $a0, $a2 # nextX
+		add $t3, $a1, $a3 # nextY
+
+		bgt $t2, 31, left_right
+		bltz $t2, left_right
+
+		bgt $t3, 31, above_below
+		bltz $t3, above_below
+
+		lw $s0, Red
 		jal DrawDot
 
 		addi $sp, $sp, -4 
 		sw $a0, 0($sp)
 
 		li $v0, 32
-		li $a0, 100
+		li $a0, 16
 		syscall
 
 		lw $a0, 0($sp)
 		addi $sp, $sp, 4
 
-		lw $a2, Black
+		lw $s0, Black
 		jal DrawDot
 
-		addi $a0, $a0, 1
+		add $a0, $a0, $a2
 		andi $a0, 31
-		addi $a1, $a1, 1
+		add $a1, $a1, $a3
 		andi $a1, 31
 
 		j loop
@@ -56,7 +79,7 @@ CalculateAddress:
 # DrawDot: Draw a unit square with a color
 # Input: $a0 - x coordinate
 # Input: $a1 - y coordinate
-# Input: $a2 - color
+# Input: $s0 - color
 
 DrawDot:
 	bltz $a0, doneDrawing # x < 0
@@ -69,7 +92,7 @@ DrawDot:
 
 	jal CalculateAddress
 
-	sw $a2, 0($v0)
+	sw $s0, 0($v0)
 
 	lw $ra, 0($sp)
 	addi $sp, $sp, 4
