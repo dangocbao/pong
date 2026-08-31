@@ -10,7 +10,7 @@ Download MARS software or use MARS VSCode extension.
 
 - [x] Define game state: ball position, paddle position
 - [x] Define ball's velocity
-- [ ] Draw and erase the paddle
+- [x] Draw the paddles
 - [x] Add game loop with a fixed frame delay
 - [x] Draw and move the ball based on its velocity
 - [x] Detect wall collision and bounce the ball
