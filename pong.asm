@@ -96,7 +96,7 @@ DrawDot:
 	bgt $a1, 31, doneDrawing
 
 	addi $sp, $sp, -4
-	sw $ra, 0($sp)
+	sw $ra, 0($sp) # store $ra of line 119
 
 	jal CalculateAddress
 
@@ -108,33 +108,18 @@ DrawDot:
 	doneDrawing:
 		jr $ra
 
-Draw1stPaddle:
+Draw1stPaddle: 
 	addi $sp, $sp, -4
-	sw $ra, 0($sp) 
+	sw $ra, 0($sp)
+	
+	li $a0, 0
+	li $a1, 12
+	li $t4, 18 # tmp value
 
-	li $a0, 0 # paddle-x
-	li $a1, 13 # paddle-y
-	jal DrawDot
-
-	li $a0, 0 
-	li $a1, 14 
-	jal DrawDot
-
-	li $a0, 0 
-	li $a1, 15 
-	jal DrawDot
-
-	li $a0, 0 
-	li $a1, 16 
-	jal DrawDot
-
-	li $a0, 0 
-	li $a1, 17
-	jal DrawDot
-
-	li $a0, 0 
-	li $a1, 18
-	jal DrawDot
+	loop1stPaddle: 
+		addi $a1, $a1, 1
+		jal DrawDot
+		bgt $t4, $a1, loop1stPaddle # break when 18 > $a1
 	
 	lw $ra, 0($sp)
 	addi $sp, $sp, 4
@@ -146,28 +131,12 @@ Draw2ndPaddle:
 	sw $ra, 0($sp)
 
 	li $a0, 31
-	li $a1, 13   
-	jal DrawDot
+	li $a1, 12
 
-	li $a0, 31
-	li $a1, 14
-	jal DrawDot
-
-	li $a0, 31
-	li $a1, 15
-	jal DrawDot
-
-	li $a0, 31
-	li $a1, 16
-	jal DrawDot
-
-	li $a0, 31
-	li $a1, 17
-	jal DrawDot
-
-	li $a0, 31
-	li $a1, 18
-	jal DrawDot
+	loop2ndPaddle:
+		addi $a1, $a1, 1
+		jal DrawDot
+		bgt $t4, $a1, loop2ndPaddle
 
 	lw $ra, 0($sp)
 	addi $sp, $sp, 4
