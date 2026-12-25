@@ -1,5 +1,6 @@
 
 loop:
+  beq $t7, 'w', loop
   li $v0, 12
   syscall
 
