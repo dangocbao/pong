@@ -8,137 +8,220 @@
 .globl main
 
 main:
-	li $a0, 1 # x position
-	li $a1, 3 # y position
-	li $a2, 1 # dx velocity
-	li $a3, 1 # dy velocity
+	li $s1, 1 # x position
+	li $s2, 3 # y position
+	li $s3, 1 # dx velocity
+	li $s4, 1 # dy velocity
+	li $s5, 12 # yCord of 1st paddle
+	li $s6, 12 # yCord of 2nds paddle
+
+loop: 
+	li $t8, 'w'
+	li $t9, 's'
+	jal PollKeyboard
+	beq $v0, $t8, call_up1stPaddle
+	beq $v0, $t9, call_down1stPaddle
+	j continue
+
+call_up1stPaddle:
+	jal up1stPaddle
+	j continue
+
+call_down1stPaddle:
+	jal down1stPaddle
+	j continue
+
+continue:
 	
-	left_right:
-		neg $a2, $a2
-		
-		j loop
+	add $t2, $s1, $s3 # nextX
+	add $t3, $s2, $s4 # nextY
 
-	above_below:
-		neg $a3, $a3
-		
-		j loop
+	bgt $t2, 31, left_right
+	bltz $t2, left_right
 
-	loop: 
-		add $t2, $a0, $a2 # nextX
-		add $t3, $a1, $a3 # nextY
+	bgt $t3, 31, above_below
+	bltz $t3, above_below
 
-		bgt $t2, 31, left_right
-		bltz $t2, left_right
+	lw $a3, Blue
+	move $a1, $s1
+	move $a2, $s2
+	jal DrawDot
 
-		bgt $t3, 31, above_below
-		bltz $t3, above_below
-
-		lw $s0, Red
-		jal DrawDot
-
-		addi $sp, $sp, -4 
-		sw $a0, 0($sp)
-
-		li $v0, 32
-		li $a0, 16
-		syscall
-
-		lw $a0, 0($sp)
-		addi $sp, $sp, 4
-
-		lw $s0, Black
-		jal DrawDot
-
-		add $a0, $a0, $a2
-		andi $a0, 31
-		add $a1, $a1, $a3
-		andi $a1, 31
-
-		move $t2, $a0
-		move $t3, $a1
-		lw $s0, Red
-		
-		jal Draw1stPaddle
-		jal Draw2ndPaddle
-
-		move $a0, $t2
-		move $a1, $t3
-		lw $s0, Black
-
-		j loop
-
-	li $v0, 10 
+	li $v0, 32
+	li $a0, 16
 	syscall
 
+	lw $a3, Black
+	move $a1, $s1
+	move $a2, $s2
+	jal DrawDot
+
+	add $s1, $s1, $s3
+	andi $s1, 31
+	add $s2, $s2, $s4
+	andi $s2, 31
+
+	move $t2, $s1
+	move $t3, $s2
+	
+	# jal Draw2ndPaddle
+
+	move $s1, $t2
+	move $s2, $t3
+	lw $a3, Black
+
+	j loop
+
+li $v0, 10 
+syscall
+
+left_right:
+	neg $s3, $s3
+
+	j loop
+
+above_below:
+	neg $s4, $s4
+	
+	j loop
+
+PollKeyboard:
+	lw $t0, 0xFFFF0000
+	andi $t0, $t0, 1
+	beqz $t0, noKey
+
+	lw $v0, 0xFFFF0004
+	jr $ra
+
+noKey: 
+	li $v0, 0
+	jr $ra
+
 # CalculateAddress: Convert an coordinate (x, y) into memory address
-# Input: $a0 - x coordindate
-# Input: $a1 - y coordindate
+# Input: $a1 - x coordindate
+# Input: $a2 - y coordindate
 # Return: $v0 - memory address if unit square
+
 CalculateAddress:
 	li $v0, 0x10040000
 
-	sll $t0, $a0, 2
-	sll $t1, $a1, 7
+	sll $t0, $a1, 2
+	sll $t1, $a2, 7
 	add $v0, $v0, $t0
 	add $v0, $v0, $t1
 	
 	jr $ra
 
 # DrawDot: Draw a unit square with a color
-# Input: $a0 - x coordinate
-# Input: $a1 - y coordinate
-# Input: $s0 - color
+# Input: $a1 - x coordinate
+# Input: $a2 - y coordinate
+# Input: $a3 - color
 
 DrawDot:
-	bltz $a0, doneDrawing # x < 0
-	bltz $a1, doneDrawing # y < 0
-	bgt $a0, 31, doneDrawing
+	# $a3 color parameter
+	bltz $a1, doneDrawing # x < 0
+	bltz $a2, doneDrawing # y < 0
 	bgt $a1, 31, doneDrawing
+	bgt $a2, 31, doneDrawing
 
-	addi $sp, $sp, -4
-	sw $ra, 0($sp) # store $ra of line 119
-
+	addi $sp, $sp, -8
+	sw $ra, 4($sp) # store $ra of line 119 - caller of DrawDot
 	jal CalculateAddress
 
-	sw $s0, 0($v0)
+	sw $a3, 0($v0)
+	lw $ra, 4($sp)
+	addi $sp, $sp, 8
 
-	lw $ra, 0($sp)
-	addi $sp, $sp, 4
-
-	doneDrawing:
-		jr $ra
-
-Draw1stPaddle: 
-	addi $sp, $sp, -4
-	sw $ra, 0($sp)
-	
-	li $a0, 0
-	li $a1, 12
-	li $t4, 18 # tmp value
-
-	loop1stPaddle: 
-		addi $a1, $a1, 1
-		jal DrawDot
-		bgt $t4, $a1, loop1stPaddle # break when 18 > $a1
-	
-	lw $ra, 0($sp)
-	addi $sp, $sp, 4
-
+doneDrawing:
 	jr $ra
+
+up1stPaddle: 
+	addi $sp, $sp, -16
+	sw $ra, 12($sp)
+
+	blez $s5, up1stPaddle_done
+	
+	li $a1, 0
+	addi $a2, $s5, 6
+	lw $a3, Black
+	jal DrawDot
+
+	addi $s5, $s5, -1
+	sw $s5, 0($sp)
+	addi $t0, $s5, 6
+	sw $t0, 4($sp)
+	lw $a3, Red
+
+loopUp1stPaddle:
+	lw $t4, 0($sp)
+	move $a2, $t4
+	jal DrawDot
+
+	lw $t4, 0($sp)
+	addi $t4, $t4, 1
+	sw $t4, 0($sp)
+
+	lw $t4, 0($sp)
+	lw $t0, 4($sp)
+	ble $t4, $t0, loopUp1stPaddle
+
+up1stPaddle_done:
+	lw   $ra, 12($sp)
+	addi $sp, $sp, 16
+	jr   $ra
+
+down1stPaddle:
+	addi $sp, $sp, -16
+	sw $ra, 12($sp)
+	
+	bge $s5, 25, down1stPaddle_done # $s5 + 6 >= 32 break
+
+	li $a1, 0
+	move $a2, $s5
+	lw $a3, Black
+	jal DrawDot
+
+	addi $s5, $s5, 1
+	sw $s5, 0($sp)    
+	addi $t0, $s5, 6 
+	sw $t0, 4($sp)   
+	lw $a3, Red
+
+loopDown1stPaddle:
+	lw $t4, 0($sp)
+	move $a2, $t4
+	jal DrawDot
+
+	lw $t4, 0($sp)
+	addi $t4, $t4, 1
+	sw $t4, 0($sp)
+
+	lw $t4, 0($sp)
+	lw $t0, 4($sp)
+	ble $t4, $t0, loopDown1stPaddle
+
+down1stPaddle_done:
+	lw   $ra, 12($sp)
+	addi $sp, $sp, 16
+	jr   $ra
 
 Draw2ndPaddle:
 	addi $sp, $sp, -4
 	sw $ra, 0($sp)
 
-	li $a0, 31
-	li $a1, 12
+	li $s6, 12 # yCord of 2nd paddle
 
-	loop2ndPaddle:
-		addi $a1, $a1, 1
-		jal DrawDot
-		bgt $t4, $a1, loop2ndPaddle
+	lw $s0, Red
+	li $a1, 31
+	li $t5, 18
 
+loop2ndPaddle:
+	addi $s6, $s6, 1
+	move $a2, $s6
+	jal DrawDot
+	bgt $t5, $s6, loop2ndPaddle
+
+endDrawPaddle:
 	lw $ra, 0($sp)
 	addi $sp, $sp, 4
-
 	jr $ra

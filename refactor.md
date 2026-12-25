@@ -1,3 +1,4 @@
+
 Điểm quan trọng nhất của bản refactor là thiết lập “quyền sở hữu register”: `main` sở hữu game state, còn các procedure chỉ nhận input và trả output. Nhờ vậy, khi thêm input, collision và score, bạn biết chính xác đoạn code nào được phép thay đổi trạng thái game.
 
 ## 1. Thay magic number bằng `.eqv`
