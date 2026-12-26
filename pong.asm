@@ -14,25 +14,21 @@ main:
 	li $s4, 1 # dy velocity
 	li $s5, 12 # lower bound yCord of 1st paddle
 	li $s6, 12 # lower bound yCord of 2nd paddle
+	
+	jal init1stPaddle
+	jal init2ndPaddle
+
 
 loop: 
 	jal PollKeyboard
 	move $t7, $v0
 
 	beq $t7, 'w', call_up1stPaddle
-	beq $v0, 's', call_down1stPaddle
+	beq $t7, 's', call_down1stPaddle
 	beq $t7, 'o', call_up2ndPaddle
 	beq $t7, 'l', call_down2ndPaddle
 
 	j continue
-
-# continue2ndPaddle: 
-#	li $t8, 'o'
-#	li $t9, 'l'
-#	jal PollKeyboard
-#	beq $v0, $t8, call_up2ndPaddle
-#	beq $v0, $t9, call_down2ndPaddle
-#	j continue
 
 call_up1stPaddle:
 	jal up1stPaddle
@@ -54,8 +50,8 @@ continue:
 	add $t2, $s1, $s3 # nextX
 	add $t3, $s2, $s4 # nextY
 
-	bgt $t2, 31, left_right
-	bltz $t2, left_right
+	bgt $t2, 31, check_right_paddle
+	bltz $t2, check_left_paddle
 
 	bgt $t3, 31, above_below
 	bltz $t3, above_below
@@ -85,6 +81,25 @@ continue:
 	move $s2, $t3
 	lw $a3, Black
 
+	j loop
+
+# Only reverse horizontal velocity when the ball overlaps the paddle at the
+# corresponding edge.  A missed ball still uses the existing wall bounce until
+# miss/reset handling is added.
+check_left_paddle:
+	move $t6, $s5
+	add $t7, $s5, 6
+	blt $t3, $t6, left_right
+	bgt $t3, $t7, left_right
+	neg $s3, $s3
+	j loop
+
+check_right_paddle:
+	move $t6, $s6
+	add $t7, $s6, 6
+	blt $t3, $t6, left_right
+	bgt $t3, $t7, left_right
+	neg $s3, $s3
 	j loop
 
 li $v0, 10 
@@ -151,6 +166,17 @@ doneDrawing:
 	jr $ra
 
 # ############### Draw 1st Paddle ##########################
+init1stPaddle:
+	addi $sp, $sp, -16
+	sw $ra, 12($sp) # store $ra of call_initPaddles to line 33
+
+	li $a1, 0
+	addi $t0, $s5, 6
+	sw $s5, 0($sp)
+	sw $t0, 4($sp)
+	lw $a3, Red
+	jal loopUp1stPaddle
+
 up1stPaddle: 
 	addi $sp, $sp, -16
 	sw $ra, 12($sp)
@@ -165,6 +191,7 @@ up1stPaddle:
 	addi $s5, $s5, -1
 	sw $s5, 0($sp)
 	addi $t0, $s5, 6
+	move $t4, $s5
 	sw $t0, 4($sp)
 	lw $a3, Red
 
@@ -206,11 +233,9 @@ loopDown1stPaddle:
 	move $a2, $t4
 	jal DrawDot
 
-	lw $t4, 0($sp)
 	addi $t4, $t4, 1
 	sw $t4, 0($sp)
 
-	lw $t4, 0($sp)
 	lw $t0, 4($sp)
 	ble $t4, $t0, loopDown1stPaddle
 
@@ -220,6 +245,17 @@ down1stPaddle_done:
 	jr   $ra
 
 # ############### Draw 2nd Paddle ##########################
+
+init2ndPaddle:
+	addi $sp, $sp, -16
+	sw $ra, 12($sp)
+
+	li $a1, 31
+	lw $a3, Red
+	addi $t0, $s6, 6
+	sw $s6, 0($sp)
+	sw $t0, 4($sp)
+	jal loopUp2ndPaddle
 
 up2ndPaddle: 
 	addi $sp, $sp, -16
@@ -234,7 +270,7 @@ up2ndPaddle:
 
 	addi $s6, $s6, -1
 	sw $s6, 0($sp)
-	addi $t0, $s6, 6
+	addi $t0, $s6, 6 # upper bound
 	sw $t0, 4($sp)
 	lw $a3, Red
 
