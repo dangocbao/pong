@@ -1,14 +1,18 @@
+.data
+  message1st: .asciiz "score of 1st player:"
 
-loop:
-  beq $t7, 'w', loop
-  li $v0, 12
+
+.text
+
+main:
+  li $v0, 4
+  la $a0, message1st
   syscall
 
-  move $a0, $v0
-  li $v0, 11
+  li $v0, 1
+  li $a0, 2
   syscall
 
-  j loop
 
 
 
