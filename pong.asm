@@ -8,16 +8,15 @@
 .globl main
 
 main:
-	li $s1, 1 # x position
-	li $s2, 3 # y position
+	li $s1, 3 # x position
+	li $s2, 5 # y position
 	li $s3, 1 # dx velocity
-	li $s4, 1 # dy velocity
+	li $s4, -1 # dy velocity
 	li $s5, 12 # lower bound yCord of 1st paddle
 	li $s6, 12 # lower bound yCord of 2nd paddle
 	
 	jal init1stPaddle
 	jal init2ndPaddle
-
 
 loop: 
 	jal PollKeyboard
@@ -50,19 +49,52 @@ continue:
 	add $t2, $s1, $s3 # nextX
 	add $t3, $s2, $s4 # nextY
 
-	bgt $t2, 31, check_right_paddle
-	bltz $t2, check_left_paddle
-
-	bgt $t3, 31, above_below
 	bltz $t3, above_below
+	bgt $t3, 31, above_below
+	
+	beqz $t2, checkLeft
+	beq $t2, 31, checkRight
+	
+	j continue_2
 
+checkLeft:
+	bltz $s3, checkHit1stPaddle
+	j continue_2
+
+checkRight:
+	bgt $s3, $zero, checkHit2ndPaddle
+	j continue_2
+
+checkHit1stPaddle:
+	sge $t4, $t3, $s5
+	addi $t6, $s5, 6
+	sle $t5, $t3, $t6
+	and $t6, $t4, $t5
+	beq $t6, 1, left_right
+	j win_2ndPaddle
+
+win_2ndPaddle:
+	j loop
+
+checkHit2ndPaddle:
+	sge $t4, $t3, $s6
+	addi $t6, $s6, 6
+	sle $t5, $t3, $t6
+	and $t6, $t4, $t5
+	beq $t6, 1, left_right
+	j win_1stPaddle
+
+win_1stPaddle:
+	j loop
+
+continue_2:
 	lw $a3, Blue
 	move $a1, $s1
 	move $a2, $s2
 	jal DrawDot
 
 	li $v0, 32
-	li $a0, 16
+	li $a0, 60
 	syscall
 
 	lw $a3, Black
@@ -70,36 +102,8 @@ continue:
 	move $a2, $s2
 	jal DrawDot
 
-	add $s1, $s1, $s3
-	andi $s1, 31
-	add $s2, $s2, $s4
-	andi $s2, 31
-
-	move $t2, $s1
-	move $t3, $s2
 	move $s1, $t2
 	move $s2, $t3
-	lw $a3, Black
-
-	j loop
-
-# Only reverse horizontal velocity when the ball overlaps the paddle at the
-# corresponding edge.  A missed ball still uses the existing wall bounce until
-# miss/reset handling is added.
-check_left_paddle:
-	move $t6, $s5
-	add $t7, $s5, 6
-	blt $t3, $t6, left_right
-	bgt $t3, $t7, left_right
-	neg $s3, $s3
-	j loop
-
-check_right_paddle:
-	move $t6, $s6
-	add $t7, $s6, 6
-	blt $t3, $t6, left_right
-	bgt $t3, $t7, left_right
-	neg $s3, $s3
 	j loop
 
 li $v0, 10 
@@ -107,12 +111,10 @@ syscall
 
 left_right:
 	neg $s3, $s3
-
-	j loop
+	j continue_2
 
 above_below:
 	neg $s4, $s4
-	
 	j loop
 
 PollKeyboard:
