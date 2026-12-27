@@ -17,6 +17,7 @@ Download MARS software or use MARS VSCode extension.
 - [x] Read keyboard input and move the paddle
 - [x] Keep the paddle inside the screen bounds
 - [x] Detect paddle collision and bounce the ball
+- [x] Randomize the position of ball each game within central area 
 - [ ] Detect when the ball is missed
 - [ ] Reset the ball and paddle after a miss
 - [ ] Add score or remaining lives

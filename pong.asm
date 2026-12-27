@@ -2,6 +2,8 @@
 	Red: .word 0xFF0000
 	Blue: .word 0x0000FF
 	Black: .word 0x000
+	Magenta:    .word 0xFF00FF
+	round:      .asciiz "Round: "
 	message1st: .asciiz "score of 1st player: "
 	message2nd: .asciiz "score of 2nd player: "
 	buffer:     .asciiz " \n"
@@ -14,8 +16,8 @@ main:
 
 init:
 	jal random
-	li $s3, 1 # dx velocity
-	li $s4, -1 # dy velocity
+	li $s3, -1 # dx velocity
+	li $s4, 1 # dy velocity
 	li $s5, 12 # top yCord of 1st paddle
 	li $s6, 12 # top yCord of 2nd paddle
 	li $s0, 0 # initial score of 1st Player
@@ -26,10 +28,59 @@ init:
 	jal print_score
 	j loop
 
+reset_init:
+	jal random
+	li $s3, -1 # dx velocity
+	li $s4, 1 # dy velocity
+	li $s5, 12 # top yCord of 1st paddle
+	li $s6, 12 # top yCord of 2nd paddle
+
+	jal init1stPaddle
+	jal init2ndPaddle
+	j loop
+
+reset_backdrop:
+	li $t4, 0
+	li $t5, 0
+
+	addi $sp, $sp, -8
+	sw $ra, 0($sp)
+
+	j reset_backdrop_Y
+	
+reset_backdrop_Y:
+	jal reset_backdrop_X
+	addi $t5, $t5, 1
+	li $t4, 0
+	ble $t5, 31, reset_backdrop_Y		
+	
+	lw $ra, 0($sp)
+	addi $sp, $sp, 8
+	jr $ra
+
+reset_backdrop_X:
+	sw $ra, 4($sp)
+
+reset_backdrop_X_loop:
+	move $a1, $t4
+	move $a2, $t5
+	lw $a3, Black
+	jal DrawDot
+	addi $t4, $t4, 1
+	ble $t4, 31, reset_backdrop_X_loop
+
+	lw $ra, 4($sp)
+	jr $ra
+
 reset:
 	jal random
+	jal reset_backdrop
 	
-	jal print_score
+	li $v0, 32
+	li $a0, 3000
+	syscall
+
+	j reset_init
 
 loop: 
 	jal PollKeyboard
@@ -114,6 +165,18 @@ win_1stPaddle:
 
 print_score:
 	li $v0, 4
+	la $a0, round
+	syscall
+
+	li $v0, 1
+	add $a0, $s0, $s7
+	syscall
+
+	li $v0, 4
+	la $a0, buffer
+	syscall
+
+	li $v0, 4
 	la $a0, message1st
 	syscall
 
@@ -163,10 +226,6 @@ continue_2:
 
 	j loop
 
-exit: 
-	li $v0, 10 
-	syscall
-
 left_right:
 	neg $s3, $s3
 	j continue_2
@@ -174,6 +233,10 @@ left_right:
 above_below:
 	neg $s4, $s4
 	j loop
+
+exit: 
+	li $v0, 10 
+	syscall
 
 PollKeyboard:
 	lw $t0, 0xFFFF0000
@@ -228,7 +291,7 @@ doneDrawing:
 # ############### Reset gamestate and Randomize ball's position ##########################
 
 random:
-	addi $sp, $sp, -12
+	addi $sp, $sp, -16
 
 	li $v0, 30
 	syscall
@@ -241,14 +304,22 @@ random:
 
 	li $v0, 42
 	li $a0, 0
-	li $a1, 31
+	li $a1, 18
 	syscall
+	blt $a0, 6, adjust_random_X_plus
+	bgt $a0, 25, adjust_random_X_minus
+
+random_continue_Y:
 	sw $a0, 4($sp) # store random X coordinate for ball
-	
+
 	li $v0, 42
 	li $a0, 0
 	li $a1, 31
 	syscall
+	blt $a0, 6, adjust_random_Y_plus
+	bgt $a0, 25, adjust_random_Y_minus
+
+random_continue_store:
 	sw $a0, 8($sp) # store random Y coordinate for ball
 
 	lw $s1, 4($sp)
@@ -257,7 +328,22 @@ random:
 	addi $sp, $sp, 12
 	jr $ra
 
+adjust_random_X_plus:
+	addi $a0, $a0, 6
+	j random_continue_Y
 
+adjust_random_X_minus:
+	addi $a0, $a0, -6
+	j random_continue_Y
+
+adjust_random_Y_plus:
+	addi $a0, $a0, 6
+	j random_continue_store
+
+adjust_random_Y_minus:
+	addi $a0, $a0, -6
+	j random_continue_store
+	
 # ############### Draw 1st Paddle ##########################
 init1stPaddle:
 	addi $sp, $sp, -16
