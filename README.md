@@ -17,16 +17,16 @@ Download MARS software or use MARS VSCode extension.
 - [x] Read keyboard input and move the paddle
 - [x] Keep the paddle inside the screen bounds
 - [x] Detect paddle collision and bounce the ball
-- [x] Randomize the position of ball each game within central area 
-- [ ] Detect when the ball is missed
-- [ ] Reset the ball and paddle after a miss
-- [ ] Add score or remaining lives
-- [ ] Add game-over and restart handling
+- [x] Randomize the position of ball each game
+- [x] Detect when the ball is missed
+- [x] Reset the ball and paddle after a miss
+- [x] Add score and show dashboard
+- [x] Add game-over and restart handling
 
 
 # Registers
 
-| Register | Vai trò trong code hiện tại |
+| Register | Function |
 |---|---|
 | `$a0` | Dùng cho syscall sleep. |
 | `$a1` | Tọa độ X khi vẽ `DrawDot`. |
