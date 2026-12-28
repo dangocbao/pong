@@ -10,7 +10,7 @@ Download MARS software, which supports Keyboard and Display MMIO Simulator and B
 
 # Play
 
-Player 1 uses keyboard 'w' to move the left paddle up and 's' to move the left paddle down. Player w uses keyboard 'o' to move the left paddle up and 'l' to move the left paddle down. When either play win or the ball is missed, the game state will reset (black backdrop appears for 3 seconds) then a new game state starts and score dashboard is shown in terminal. 
+Player 1 uses keyboard 'w' to move the left paddle up and 's' to move the left paddle down. Player 2 uses keyboard 'o' to move the left paddle up and 'l' to move the left paddle down. When either player wins or the ball is missed, the game state will reset (black backdrop appears for 3 seconds) then a new game state starts and score dashboard is shown in terminal. 
 
 ## Todo
 
