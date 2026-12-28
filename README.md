@@ -1,10 +1,16 @@
 ## pong
 
-Game pong written in MIPS Assembly.
+A 2-player game pong written in MIPS Assembly. 
+
+This is a personal project I built to practice MIPS Assembly syntax, processor reisters, memmory address, and stack frames management.
 
 ## Run
 
-Download MARS software or use MARS VSCode extension.
+Download MARS software, which supports Keyboard and Display MMIO Simulator and Bitmap Display.
+
+# Play
+
+Player 1 uses keyboard 'w' to move the left paddle up and 's' to move the left paddle down. Player w uses keyboard 'o' to move the left paddle up and 'l' to move the left paddle down. When either play win or the ball is missed, the game state will reset (black backdrop appears for 3 seconds) then a new game state starts and score dashboard is shown in terminal. 
 
 ## Todo
 
@@ -23,24 +29,45 @@ Download MARS software or use MARS VSCode extension.
 - [x] Add score and show dashboard
 - [x] Add game-over and restart handling
 
+## Register usage
 
-# Registers
+| Register | Role in current code |
+| ------------ | -------------------------------------------------------------------------------------------------------------- |
+| `$zero` | Always contains 0. Used for comparisons and conditional branches. |
+| `$a0` | Argument register. Used to pass arguments to syscalls (e.g. sleep duration, string address, integer value), and to provide PRNG ID and seed in `random`. |
+| `$a1` | X coordinate for `draw_dot`; also used to pass the upper bound to the random integer syscall. |
+| `$a2` | Y coordinate for `draw_dot`. |
+| `$a3` | Color for `draw_dot`. |
+| `$v0` | Stores syscall service number; stores pixel address returned by `calculate_address`; stores keyboard input returned by `poll_keyboard`. |
+| `$s0` | Score of 1st Player. |
+| `$s1` | X coordinate of the ball, which is randomized by `random`. |
+| `$s2` | Y coordinate of the ball, which is randomized by `random`. |
+| `$s3` | Velocity in X direction of the ball (`dx`). |
+| `$s4` | Velocity in Y direction of the ball (`dy`). |
+| `$s5` | Top Y coordinate of the left paddle (1st player), which is updated whenever the paddle moves. |
+| `$s6` | Top Y coordinate of the right paddle (2nd player), which is updated whenever the paddle moves. |
+| `$s7` | Score of 2nd Player. |
+| `$t0` | Temporary register to calculate pixel addresses in `calculate_address`; also stores the upper Y bound of the paddles. |
+| `$t1` | Temporary register to calculate pixel addresses in `calculate_address`. |
+| `$t2` | Stores `nextX` of the ball before updating its position. |
+| `$t3` | Stores `nextY` of the ball before updating its position. |
+| `$t4` | Counter for left paddle drawing, which is stored in the stack frame; also used for paddle collision detection. |
+| `$t5` | Counter for right paddle drawing, which is stored in the stack frame; also used for paddle collision detection. |
+| `$t6` | Temporary register to store the result of paddle collision detection (`$t4 AND $t5`). |
+| `$t7` | Stores keyboard input returned by `poll_keyboard` for `"w/s/o/l"` key detection. |
+| `$t8`, `$t9` | Currently unused temporary registers. |
+| `$sp` | Stack pointer, which points to the top of the stack. Used to allocate stack frames and temporarily store values such as `$a0`, `$ra`, and local variables. |
+| `$ra` | Contains the return address after a `jal` instruction. Procedures that call other procedures must save `$ra` on the stack if they need to return to their original caller. |
 
-| Register | Function |
-|---|---|
-| `$a0` | Dùng cho syscall sleep. |
-| `$a1` | Tọa độ X khi vẽ `DrawDot`. |
-| `$a2` | Tọa độ Y khi vẽ `DrawDot`. |
-| `$a3` | Nạp màu khi vẽ `DrawDot`. |
-| `$s1` | Tọa độ X của bóng. |
-| `$s2` | Tọa độ Y của bóng. |
-| `$s3` | Vận tốc X của bóng. |
-| `$s4` | Vận tốc Y của bóng. |
-| `$s5` | Tọa độ Y lower bound của left (1st) paddle, cần track mỗi vòng loop. |
-| `$s6` | Tọa độ Y lower bound của right (2nd) paddle, cần track mỗi vòng loop. |
-| `$t0`, `$t1` | Register tạm để tính địa chỉ pixel trong `CalculateAddress`, đồng thời là biến tạm counter để vẽ Paddle được lưu trong stack frame. |
-| `$t2`, `$t3` | Lần lượt giữ `nextX`, `nextY` để dùng lại sau khi gọi các procedure vẽ. |
-| `$t4`, `$t5` | Biến tạm cho tọa độ Y của 2 paddle. |
-| `$v0` | Chứa địa chỉ pixel do `CalculateAddress` trả về; cũng chứa mã syscall, ví dụ `32` để sleep. |
-| `$sp` | Trỏ tới đỉnh stack; dùng để lưu tạm `$a0` hoặc cất `$ra`. |
-| `$ra` | Chứa địa chỉ quay về sau lệnh `jal`; các procedure lưu nó lên stack nếu tiếp tục gọi procedure khác. |
+
+## Syscalls used in the project
+
+| Syscall code (`$v0`) | Service | Arguments | Usage in current code |
+| ------------ | -------------------------------------------------------------------------------------------------------------- | ------------------------------ | --------------------------------------------- |
+| `1` | Print Integer | `$a0`: integer to print | Print player scores and current round. |
+| `4` | Print String | `$a0`: address of null-terminated string | Print round information, player scores, and separators. |
+| `10` | Exit | None | Terminate the program. |
+| `30` | System Time | `$a0`: lower 32 bits of system time; `$a1`: upper 32 bits | Retrieve the current system time to use as a random seed. |
+| `32` | Sleep | `$a0`: sleep duration in milliseconds | Pause execution between frames and before restarting a round. |
+| `40` | Set Seed | `$a0`: PRNG ID; `$a1`: seed value | Initialize the pseudo-random number generator. |
+| `42` | Random Int Range | `$a0`: PRNG ID; `$a1`: upper bound (exclusive) | Generate random X and Y coordinates for the ball. |
