@@ -1,33 +1,50 @@
 # pong
 
-A 2-player game pong written in MIPS Assembly. 
+![alt text](press-button-version.png)
+
+An extension of pong, a 2-player game pong written in MIPS Assembly. In this version, I added the controller features, in which players can use physical actuators, such as press buttons or joysticks, to control the paddles Bitmap Display. The updated code is written in C++ for Arduino UNO board and in Python for Serial Communication. 
 
 This is a personal project I built to practice MIPS Assembly syntax, processor reisters, memmory address, and stack frames management.
 
-## Run
+# How to play
 
-Download MARS software, which supports Keyboard and Display MMIO Simulator and Bitmap Display.
-
-## Play
+We can use either keyboard or press button to control the movement of paddles.
 
 Player 1 uses keyboard 'w' to move the left paddle up and 's' to move the left paddle down. Player 2 uses keyboard 'o' to move the left paddle up and 'l' to move the left paddle down. When either player wins or the ball is missed, the game state will reset (black backdrop appears for 3 seconds) then a new game state starts and score dashboard is shown in terminal. 
 
-## Todo
 
-- [x] Define game state: ball position, paddle position
-- [x] Define ball's velocity
-- [x] Draw the paddles
-- [x] Add game loop with a fixed frame delay
-- [x] Draw and move the ball based on its velocity
-- [x] Detect wall collision and bounce the ball
-- [x] Read keyboard input and move the paddle
-- [x] Keep the paddle inside the screen bounds
-- [x] Detect paddle collision and bounce the ball
-- [x] Randomize the position of ball each game
-- [x] Detect when the ball is missed
-- [x] Reset the ball and paddle after a miss
-- [x] Add score and show dashboard
-- [x] Add game-over and restart handling
+## Setup
+
+Download MARS software, which supports Keyboard and Display MMIO Simulator and Bitmap Display.
+
+Install pynput and pySerial libraries in Python: 
+
+`pip install pyserial` 
+
+`pip install pynput`
+
+Connect a microcontroller board to your computer. In this project I wired components based on Arduino UNO board.
+
+## Run
+
+Arduino:
+Build and upload code in file /pong-v2/controllers/arduino/src/main.cpp to microcontroller.
+
+Python: 
+Run file /pong-v2/controllers/python/bridge.py by `python3 bridge.py`
+
+Mars: 
+1. Open the Mars .jar file in this repo.
+2. Load the pong.asm file into Mars with File -> Open.
+3. Go to Run -> Assemble
+4. Go to tools -> Bitmap Display
+5. Configure the Bitmap Display: unit width 8, unit height 8, display width 256, display height 256, base address 0x10040000
+6. Go to tools -> Keyboard and Display MMIO Simulator
+7. Press connect to MIPS on both of the displays
+8. Go to Run -> Go
+
+All controls should take place in the lower portion of the Keyboard and Display Simulator
+
 
 ## Register usage
 
@@ -71,3 +88,21 @@ Player 1 uses keyboard 'w' to move the left paddle up and 's' to move the left p
 | `32` | Sleep | `$a0`: sleep duration in milliseconds | Pause execution between frames and before restarting a round. |
 | `40` | Set Seed | `$a0`: PRNG ID; `$a1`: seed value | Initialize the pseudo-random number generator. |
 | `42` | Random Int Range | `$a0`: PRNG ID; `$a1`: upper bound (exclusive) | Generate random X and Y coordinates for the ball. |
+
+
+## Todo
+
+- [x] Define game state: ball position, paddle position
+- [x] Define ball's velocity
+- [x] Draw the paddles
+- [x] Add game loop with a fixed frame delay
+- [x] Draw and move the ball based on its velocity
+- [x] Detect wall collision and bounce the ball
+- [x] Read keyboard input and move the paddle
+- [x] Keep the paddle inside the screen bounds
+- [x] Detect paddle collision and bounce the ball
+- [x] Randomize the position of ball each game
+- [x] Detect when the ball is missed
+- [x] Reset the ball and paddle after a miss
+- [x] Add score and show dashboard
+- [x] Add game-over and restart handling

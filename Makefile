@@ -1,5 +1,8 @@
-.PHONY: mars
+.PHONY: mars python
 
 mars:
-	java -jar Mars4_5.jar
+	java -jar ./mars/Mars4_5.jar
+
+python:
+	python3 ./controllers/python/bridge.py
 
