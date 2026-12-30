@@ -1,14 +1,16 @@
 # pong
 
-![alt text](press-button-version.png)
+![alt text](images/setup.png)
 
 An extension of pong, a 2-player game pong written in MIPS Assembly. In this version, I added the controller features, in which players can use physical actuators, such as press buttons or joysticks, to control the paddles Bitmap Display. The updated code is written in C++ for Arduino UNO board and in Python for Serial Communication. 
 
 This is a personal project I built to practice MIPS Assembly syntax, processor reisters, memmory address, and stack frames management.
 
-# How to play
+## How to play
 
 We can use either keyboard or press button to control the movement of paddles.
+
+Keyboard version:
 
 Player 1 uses keyboard 'w' to move the left paddle up and 's' to move the left paddle down. Player 2 uses keyboard 'o' to move the left paddle up and 'l' to move the left paddle down. When either player wins or the ball is missed, the game state will reset (black backdrop appears for 3 seconds) then a new game state starts and score dashboard is shown in terminal. 
 
@@ -17,11 +19,7 @@ Player 1 uses keyboard 'w' to move the left paddle up and 's' to move the left p
 
 Download MARS software, which supports Keyboard and Display MMIO Simulator and Bitmap Display.
 
-Install pynput and pySerial libraries in Python: 
-
-`pip install pyserial` 
-
-`pip install pynput`
+Install pynput and pySerial libraries in Python.
 
 Connect a microcontroller board to your computer. In this project I wired components based on Arduino UNO board.
 
@@ -31,10 +29,10 @@ Arduino:
 Build and upload code in file /pong-v2/controllers/arduino/src/main.cpp to microcontroller.
 
 Python: 
-Run file /pong-v2/controllers/python/bridge.py by `python3 bridge.py`
+Run `make python`
 
 Mars: 
-1. Open the Mars .jar file in this repo.
+1. Open the Mars .jar file by run  `make mars`
 2. Load the pong.asm file into Mars with File -> Open.
 3. Go to Run -> Assemble
 4. Go to tools -> Bitmap Display
@@ -43,8 +41,18 @@ Mars:
 7. Press connect to MIPS on both of the displays
 8. Go to Run -> Go
 
-All controls should take place in the lower portion of the Keyboard and Display Simulator
+Type the control keys in the lower portion of the Keyboard and Display Simulator
 
+## Wiring
+
+| Pin | Role in current code |
+| ------------ | -------------------------------------------------------------------------------------------------------------- |
+| `pin 8` | 1st player with left paddle move up (similar with key 'w') |
+| `pin 9` | 1st player with left paddle move down (similar with key 's') |
+| `pin 10` | 2nd player with right paddle move up (similar with key 'o') |
+| `pin 11` | 2nd player with right paddle move down (similar with key 'l') |
+
+![alt text](images/breadboard.png)
 
 ## Register usage
 
